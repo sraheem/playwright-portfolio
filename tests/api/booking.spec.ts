@@ -26,6 +26,23 @@ test.describe('Booking API', () => {
     expect(await fetched.json()).toMatchObject(booking);
   });
 
+  test('response matches the Booking contract used by stubs', async () => {
+    // The UI mocking tests stub this endpoint with a Booking-typed body.
+    // This test keeps that stub honest: the real response must have exactly these fields.
+    const { bookingid } = await (await api.create(newBooking())).json();
+    const body = await (await api.get(bookingid)).json();
+
+    expect(Object.keys(body).sort()).toEqual(Object.keys(newBooking()).sort());
+    expect(body).toEqual({
+      firstname: expect.any(String),
+      lastname: expect.any(String),
+      totalprice: expect.any(Number),
+      depositpaid: expect.any(Boolean),
+      bookingdates: { checkin: expect.any(String), checkout: expect.any(String) },
+      additionalneeds: expect.any(String),
+    });
+  });
+
   test('full CRUD lifecycle with auth', async () => {
     const token = await api.token();
     const { bookingid } = await (await api.create(newBooking())).json();
