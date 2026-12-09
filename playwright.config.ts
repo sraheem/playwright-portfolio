@@ -1,9 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
+import { STANDARD_USER_STATE } from './src/auth';
 
 const isCI = !!process.env.CI;
 // Honour a corporate/sandbox proxy if one is set; unset on GitHub Actions.
 const proxyServer = process.env.HTTPS_PROXY ?? process.env.https_proxy;
 const proxy = proxyServer ? { server: proxyServer } : undefined;
+
+const sauceDemo = {
+  baseURL: process.env.UI_BASE_URL ?? 'https://www.saucedemo.com',
+  testIdAttribute: 'data-test',
+};
 
 export default defineConfig({
   testDir: './tests',
@@ -20,13 +26,17 @@ export default defineConfig({
   },
   projects: [
     {
+      // Logs in once and saves the session for the UI projects.
+      name: 'setup',
+      testDir: './tests/setup',
+      testMatch: /.*\.setup\.ts/,
+      use: { ...devices['Desktop Chrome'], ...sauceDemo },
+    },
+    {
       name: 'ui-chromium',
       testDir: './tests/ui',
-      use: {
-        ...devices['Desktop Chrome'],
-        baseURL: process.env.UI_BASE_URL ?? 'https://www.saucedemo.com',
-        testIdAttribute: 'data-test',
-      },
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], ...sauceDemo, storageState: STANDARD_USER_STATE },
     },
     {
       name: 'api',

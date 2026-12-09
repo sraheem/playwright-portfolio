@@ -10,8 +10,10 @@ type Pages = {
   inventoryPage: InventoryPage;
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
-  /** Inventory page, already logged in as standard_user. */
+  /** Logs in through the UI. Use when the login itself is part of the test. */
   loggedIn: InventoryPage;
+  /** Opens the inventory page using the saved session from the setup project (no UI login). */
+  inventory: InventoryPage;
 };
 
 export const test = base.extend<Pages>({
@@ -22,6 +24,11 @@ export const test = base.extend<Pages>({
   loggedIn: async ({ loginPage, inventoryPage }, use) => {
     await loginPage.goto();
     await loginPage.login(users.standard);
+    await inventoryPage.expectLoaded();
+    await use(inventoryPage);
+  },
+  inventory: async ({ page, inventoryPage }, use) => {
+    await page.goto('/inventory.html');
     await inventoryPage.expectLoaded();
     await use(inventoryPage);
   },

@@ -1,5 +1,9 @@
 import { test, expect } from '../../src/fixtures';
 import { users } from '../../src/data/users';
+import { LOGGED_OUT } from '../../src/auth';
+
+// These tests are about logging in, so they must start without the saved session.
+test.use({ storageState: LOGGED_OUT });
 
 test.describe('Login', () => {
   test.beforeEach(async ({ loginPage }) => {
