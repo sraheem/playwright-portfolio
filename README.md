@@ -9,7 +9,7 @@ End-to-end UI and API test automation in **Playwright + TypeScript**, run in **G
 | Suite | Target | Tests |
 | --- | --- | --- |
 | UI (`tests/ui`) | [Sauce Demo](https://www.saucedemo.com) | Login (happy path, locked-out, data-driven negatives, auth guard), cart add/remove, price sorting, end-to-end checkout, checkout validation |
-| API (`tests/api`) | [Restful Booker](https://restful-booker.herokuapp.com) | Health check, create/read, full CRUD with token auth, unauthorized update, bad credentials |
+| API (`tests/api`) | [Restful Booker](https://restful-booker.herokuapp.com) | Health check, create/read, full CRUD with token auth, invalid and missing token, bad credentials |
 
 ## Design
 
@@ -44,3 +44,12 @@ npm run report        # open the HTML report
 ```
 
 Base URLs can be overridden with `UI_BASE_URL` and `API_BASE_URL`.
+
+## Learn more
+
+- [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md): how each part was built and why, with interview questions
+- [PLAN.md](PLAN.md): progress and schedule
+
+## License
+
+[MIT](LICENSE)
