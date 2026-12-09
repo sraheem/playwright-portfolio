@@ -68,15 +68,18 @@ jobs:
   history:
     # Appends one line per run to history/runs.jsonl on the ci-history branch,
     # so flaky tests can be found across runs (Phase 3). Runs even when tests
-    # fail; skipped for fork PRs, whose token can't push.
+    # fail. Skipped when the tests never ran (checks failed), and for fork PRs,
+    # whose token can't push.
     needs: test
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     env:
       DEMO_FAILURES: ${{ inputs.demo_failures && '1' || '' }}
+      # The commit that was tested: the PR head on pull_request events, not the temporary merge commit.
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

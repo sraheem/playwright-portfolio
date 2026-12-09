@@ -86,7 +86,9 @@ export function buildRecord(reports: JsonReport[], env: NodeJS.ProcessEnv): RunR
   return {
     run_id: env.GITHUB_RUN_ID ?? `local-${Date.now()}`,
     run_attempt: Number(env.GITHUB_RUN_ATTEMPT ?? 1),
-    sha: env.GITHUB_SHA ?? 'local',
+    // On pull_request events GITHUB_SHA is a temporary merge commit that changes
+    // whenever main moves; CI passes the PR's head commit as HEAD_SHA instead.
+    sha: env.HEAD_SHA || env.GITHUB_SHA || 'local',
     // GITHUB_HEAD_REF is the PR branch; GITHUB_REF_NAME is "<n>/merge" on PRs.
     branch: env.GITHUB_HEAD_REF || env.GITHUB_REF_NAME || 'local',
     event: env.GITHUB_EVENT_NAME ?? 'local',

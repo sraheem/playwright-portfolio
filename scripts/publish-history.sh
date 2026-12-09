@@ -33,7 +33,7 @@ for attempt in 1 2 3 4 5; do
     echo "History already up to date."
     exit 0
   fi
-  git -C "$worktree" commit -q -m "history: run ${GITHUB_RUN_ID:-local} attempt ${GITHUB_RUN_ATTEMPT:-1} (${GITHUB_SHA:-local})"
+  git -C "$worktree" commit -q -m "history: run ${GITHUB_RUN_ID:-local} attempt ${GITHUB_RUN_ATTEMPT:-1} (${HEAD_SHA:-${GITHUB_SHA:-local}})"
   if git -C "$worktree" push -q origin "HEAD:refs/heads/$branch"; then
     echo "Pushed to $branch."
     exit 0

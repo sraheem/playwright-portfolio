@@ -235,7 +235,8 @@ Design choices:
 - **One line per run, not per job.** CI runs one job per project. Merging the reports gives one record of the whole run, which is what "was this test flaky in run N?" needs.
 - **Not keyed by line number.** Keys use titles, not line numbers, so adding a test above another doesn't make its history look like a new test.
 - **The `demo` flag.** Demo runs fail on purpose. They're recorded (the history should be complete) but flagged, so the flaky report in Phase 3 can leave them out.
-- **Runs even when tests fail.** `if: !cancelled()` overrides the default "only if everything before passed". Failed runs are the most important ones to record.
+- **Runs even when tests fail.** `if: !cancelled()` overrides the default "only if everything before passed". Failed runs are the most important ones to record. The exception is a run where the tests never started (the `checks` job failed and the matrix was skipped): there is nothing to record, and a second red job would only confuse.
+- **The tested commit, not the merge commit.** On pull requests, `GITHUB_SHA` is a temporary merge commit that changes whenever `main` moves. The job records the PR's head commit instead, so "passed and failed on the same SHA" (Phase 3's flake signal) means the same code.
 - **Concurrent runs.** Two runs can finish together and both push. The script retries up to 5 times, each time rebuilding its line on top of the other run's commit, so neither line is lost. A `concurrency` group was considered and rejected: GitHub keeps only one pending job per group and cancels the others, which would drop history lines.
 - **Re-runs replace, not duplicate.** A re-run of the same run attempt replaces its earlier line.
 - **Same test in two jobs.** The `setup` project runs in both the `ui-chromium` and `a11y` jobs, so the same key appears twice. The worse status wins (failed beats flaky beats passed), so a setup failure in one job can't be hidden by a pass in the other.
