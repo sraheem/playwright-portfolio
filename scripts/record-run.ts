@@ -66,9 +66,18 @@ export function collectTests(report: JsonReport): Record<string, TestStatus> {
   return out;
 }
 
+// When the same test ran in more than one job (the setup project runs in both
+// the ui-chromium and a11y jobs), the worse status is kept.
+const SEVERITY: Record<TestStatus, number> = { skipped: 0, expected: 1, flaky: 2, unexpected: 3 };
+
 export function buildRecord(reports: JsonReport[], env: NodeJS.ProcessEnv): RunRecord {
   const tests: Record<string, TestStatus> = {};
-  for (const r of reports) Object.assign(tests, collectTests(r));
+  for (const r of reports) {
+    for (const [key, status] of Object.entries(collectTests(r))) {
+      const prev = tests[key];
+      if (!prev || SEVERITY[status] > SEVERITY[prev]) tests[key] = status;
+    }
+  }
 
   const stats: Record<TestStatus, number> = { expected: 0, unexpected: 0, flaky: 0, skipped: 0 };
   for (const s of Object.values(tests)) stats[s]++;
