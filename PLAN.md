@@ -63,7 +63,7 @@ Task-level detail for each phase lives in [CLAUDE_CODE_PLAN.md](CLAUDE_CODE_PLAN
 
 ### Phase 2 (Dec 12): Failure demo and run history
 - [x] Demo failure suite, one of each type, behind `DEMO_FAILURES=1`
-- [ ] `demo_failures` input on the workflow's manual trigger
+- [x] `demo_failures` input on the workflow's manual trigger
 - [ ] Run history appended to `history/runs.jsonl` on a `ci-history` branch
 
 ### Phase 3 (Dec 12–16): Claude failure-triage agent

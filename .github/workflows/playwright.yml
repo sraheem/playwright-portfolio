@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '17 11 * * *' # daily run surfaces flaky tests against the live demo sites
   workflow_dispatch:
+    inputs:
+      demo_failures:
+        description: 'Also run the failure demo suite (tests/demo). The run will go red on purpose.'
+        type: boolean
+        default: false
 
 jobs:
   checks:
@@ -30,7 +35,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [ui-chromium, a11y, api]
+        # The demo project joins the matrix only on a manual run with demo_failures ticked.
+        project: ${{ fromJSON(inputs.demo_failures && '["ui-chromium", "a11y", "api", "demo"]' || '["ui-chromium", "a11y", "api"]') }}
+    env:
+      DEMO_FAILURES: ${{ inputs.demo_failures && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
