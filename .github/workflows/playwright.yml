@@ -13,6 +13,10 @@ on:
         type: boolean
         default: false
 
+# Read-only by default; only the history job can push.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -60,3 +64,33 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  history:
+    # Appends one line per run to history/runs.jsonl on the ci-history branch,
+    # so flaky tests can be found across runs (Phase 3). Runs even when tests
+    # fail; skipped for fork PRs, whose token can't push.
+    needs: test
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      DEMO_FAILURES: ${{ inputs.demo_failures && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download results from every test job
+        uses: actions/download-artifact@v4
+        with:
+          pattern: playwright-report-*
+          path: reports
+      - name: Record this run on the ci-history branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/publish-history.sh reports
