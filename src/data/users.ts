@@ -6,6 +6,7 @@ export const users = {
   lockedOut: 'locked_out_user',
   problem: 'problem_user',
   performanceGlitch: 'performance_glitch_user',
+  error: 'error_user',
 } as const;
 
 export const shopper = { firstName: 'Ada', lastName: 'Lovelace', postalCode: 'L5B 1M2' };
