@@ -51,12 +51,12 @@ Task-level detail for each phase lives in [CLAUDE_CODE_PLAN.md](CLAUDE_CODE_PLAN
 - [x] Start `docs/WALKTHROUGH.md` with a Week 1 section
 
 ### Phase 1 (Dec 9–11): Depth, trimmed Week 2
-- [ ] ESLint + Prettier, lint step in CI
-- [ ] Auth state reuse via a `storageState` setup project
-- [ ] Network mocking with `page.route` (UI and API examples)
-- [ ] Accessibility scans with `@axe-core/playwright`, baseline of known violations, `a11y` CI job
-- [ ] Known product bugs (`problem_user`, `error_user`) as `test.fail()` tests
-- [ ] 25+ meaningful tests
+- [x] ESLint + Prettier, lint step in CI
+- [x] Auth state reuse via a `storageState` setup project (measured: ~1s slower on Sauce Demo; see walkthrough)
+- [x] Network mocking with `page.route` (UI and API examples)
+- [x] Accessibility scans with `@axe-core/playwright`, baseline of known violations, `a11y` CI job
+- [x] Known product bugs (`problem_user`, `error_user`) as `test.fail()` tests
+- [x] 25+ meaningful tests (32)
 - Deferred: visual regression (snapshots are flaky across operating systems; not worth it in the time left)
 - Deferred: Firefox, WebKit and mobile projects (more CI minutes, little new learning; easy to add later)
 - Deferred: GitHub Pages report (the HTML report is already a CI artifact)
