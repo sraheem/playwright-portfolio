@@ -62,7 +62,7 @@ Task-level detail for each phase lives in [CLAUDE_CODE_PLAN.md](CLAUDE_CODE_PLAN
 - Deferred: GitHub Pages report (the HTML report is already a CI artifact)
 
 ### Phase 2 (Dec 12): Failure demo and run history
-- [ ] Demo failure suite, one of each type, behind `DEMO_FAILURES=1`
+- [x] Demo failure suite, one of each type, behind `DEMO_FAILURES=1`
 - [ ] `demo_failures` input on the workflow's manual trigger
 - [ ] Run history appended to `history/runs.jsonl` on a `ci-history` branch
 
