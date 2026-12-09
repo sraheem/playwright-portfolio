@@ -45,6 +45,14 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], ...sauceDemo, storageState: STANDARD_USER_STATE },
     },
     {
+      // Deliberate failures for the triage agent. Skipped unless DEMO_FAILURES=1;
+      // see tests/demo/README.md. One retry everywhere so the flaky case can recover.
+      name: 'demo',
+      testDir: './tests/demo',
+      retries: 1,
+      use: { ...devices['Desktop Chrome'], ...sauceDemo },
+    },
+    {
       name: 'api',
       testDir: './tests/api',
       use: {

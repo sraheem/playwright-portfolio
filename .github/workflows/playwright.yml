@@ -7,6 +7,15 @@ on:
   schedule:
     - cron: '17 11 * * *' # daily run surfaces flaky tests against the live demo sites
   workflow_dispatch:
+    inputs:
+      demo_failures:
+        description: 'Also run the failure demo suite (tests/demo). The run will go red on purpose.'
+        type: boolean
+        default: false
+
+# Read-only by default; only the history job can push.
+permissions:
+  contents: read
 
 jobs:
   checks:
@@ -30,7 +39,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [ui-chromium, a11y, api]
+        # The demo project joins the matrix only on a manual run with demo_failures ticked.
+        project: ${{ fromJSON(inputs.demo_failures && '["ui-chromium", "a11y", "api", "demo"]' || '["ui-chromium", "a11y", "api"]') }}
+    env:
+      DEMO_FAILURES: ${{ inputs.demo_failures && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -52,3 +64,36 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  history:
+    # Appends one line per run to history/runs.jsonl on the ci-history branch,
+    # so flaky tests can be found across runs (Phase 3). Runs even when tests
+    # fail. Skipped when the tests never ran (checks failed), and for fork PRs,
+    # whose token can't push.
+    needs: test
+    if: ${{ !cancelled() && needs.test.result != 'skipped' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      DEMO_FAILURES: ${{ inputs.demo_failures && '1' || '' }}
+      # The commit that was tested: the PR head on pull_request events, not the temporary merge commit.
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download results from every test job
+        uses: actions/download-artifact@v4
+        with:
+          pattern: playwright-report-*
+          path: reports
+      - name: Record this run on the ci-history branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/publish-history.sh reports

@@ -26,6 +26,8 @@ export default tseslint.config(
       ...playwright.configs['flat/recommended'].rules,
       // Page-object helpers that wrap expect() count as assertions.
       'playwright/expect-expect': ['warn', { assertFunctionNames: ['expectError', 'expectLoaded'] }],
+      // test.skip(condition, reason) is how opt-in suites (tests/demo) stay off by default.
+      'playwright/no-skipped-test': ['warn', { allowConditional: true }],
     },
   },
   { files: ['**/*.mjs'], ...tseslint.configs.disableTypeChecked },

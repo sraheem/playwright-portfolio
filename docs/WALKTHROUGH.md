@@ -181,3 +181,100 @@ During one full run, `product detail page matches the product card` failed once.
 
 3. **How do you add accessibility checks to a product that already has violations?**
    Record today's violations as a baseline and fail only on new ones, matched on rule and element. The team can fix old issues over time while every new regression is caught. Automated scans find only part of WCAG, so keyboard and screen-reader checks stay manual.
+
+---
+
+## Phase 2: Failure demo and run history (Dec 9)
+
+### What was built
+
+| Task | Files |
+| --- | --- |
+| Failure demo suite | `tests/demo/*.spec.ts`, `tests/demo/README.md`, `demo` project in `playwright.config.ts` |
+| Manual demo trigger | `demo_failures` input on `workflow_dispatch` in `.github/workflows/playwright.yml` |
+| Run history | `scripts/record-run.ts`, `scripts/publish-history.sh`, `history` job in the workflow |
+
+### 2.1 Failure demo suite
+
+The triage agent (Phase 3) needs real failures to work on, and they have to be reproducible on demand. The demo suite produces one of each kind:
+
+| Test | Kind | How it fails |
+| --- | --- | --- |
+| `sorting.spec.ts` | Product bug | Asserts that `problem_user` can sort by price. The sort is broken for that user, so it fails with `expected "$7.99", received "$29.99"`. Unlike the Phase 1 tests, there's no `test.fail()`, so it looks like a real regression. |
+| `cart-badge.spec.ts` | Test bug | The locator has a typo, `shopping-cart-badges`. The badge is on the page; the page snapshot in the failure shows it with the right id. |
+| `login-render.spec.ts` | Flaky | On the first attempt only (`testInfo.retry === 0`), `page.route` delays the app's script bundle by 3 seconds, so the login button doesn't render within the 2-second assertion. The retry has no delay and passes. |
+| `storefront.spec.ts` | Environment | `page.route` refuses every request to the site, so `page.goto` fails with `net::ERR_CONNECTION_REFUSED`, as it would during an outage. |
+
+Design choices:
+
+- **Off by default.** Each file starts with `test.skip(process.env.DEMO_FAILURES !== '1', ...)`. A normal run lists the four tests as skipped, so nobody wonders where they went, and CI stays green. The lint rule against skipped tests now allows a conditional skip with a reason (`allowConditional`), which is the pattern for opt-in suites.
+- **Its own project.** A `demo` project with `retries: 1`, locally and in CI. Locally the suite would otherwise run with no retries, and the flaky test could never pass on a retry. No `setup` dependency: the tests log in themselves, so the demo doesn't rely on the saved session.
+- **The flaky test is realistic, not random.** A random failure would make the demo itself unreliable. Instead it reproduces a real flake pattern (a slow script bundle on a cold cache) on attempt one only. The failure message is the same timeout a real flake would give.
+- **The category is not in the code.** Phase 3 sends the test's source to Claude. A title like "product bug: sorting" or a comment saying "this is a test bug" would hand the classifier the answer, and the evals in Phase 4 would measure nothing. Titles describe what the test checks, and the mapping lives in `tests/demo/README.md`. The flaky test's retry check is visible in the code, which is fair: in real life that signal comes from the run (failed, then passed), not the source.
+- **One `eslint-disable` line.** The flaky test needs a conditional on `testInfo.retry`, which the Playwright lint rules flag. It's disabled on that one line with a reason, not for the file.
+
+**Checked:** `DEMO_FAILURES=1 npx playwright test tests/demo` gives 3 failed and 1 flaky locally, each failing on the intended line with the intended error. Without the variable, all 4 are skipped.
+
+### 2.2 Manual demo trigger
+
+- `workflow_dispatch` has a boolean input, `demo_failures`. Ticking it does two things: it adds `demo` to the test matrix, and it sets `DEMO_FAILURES=1` for the test jobs.
+- The matrix is built with `fromJSON(inputs.demo_failures && '[..., "demo"]' || '[...]')`. On push, pull request and schedule events `inputs` is empty, so the matrix is the usual three projects.
+- A demo run still runs the real suites. That's what a real red run looks like: mostly passes, a few failures, and the triage summary has to pick out the failures.
+
+### 2.3 Run history
+
+After every CI run, a `history` job:
+
+1. Downloads every test job's artifact (`playwright-report-*`), each with its own `results.json`.
+2. Runs `scripts/record-run.ts`, which merges them into one JSON line: run id and attempt, commit SHA, branch, event, a `demo` flag, the start time, counts, and every test's status (`expected`, `unexpected`, `flaky` or `skipped`, Playwright's own words). Tests are keyed `project › file › describe › title`.
+3. Appends the line to `history/runs.jsonl` on the `ci-history` branch and keeps the newest 60 lines.
+
+Design choices:
+
+- **A branch, not artifacts.** Artifacts expire (14 days here), have to be downloaded one run at a time through the API, and can't be read in a browser. A branch is visible on GitHub, free, and every run is a commit, so `git log -p` shows exactly what changed between runs. The cost is noisy commits, which is why it's a separate orphan branch that never merges into `main`.
+- **One line per run, not per job.** CI runs one job per project. Merging the reports gives one record of the whole run, which is what "was this test flaky in run N?" needs.
+- **Not keyed by line number.** Keys use titles, not line numbers, so adding a test above another doesn't make its history look like a new test.
+- **The `demo` flag.** Demo runs fail on purpose. They're recorded (the history should be complete) but flagged, so the flaky report in Phase 3 can leave them out.
+- **Runs even when tests fail.** `if: !cancelled()` overrides the default "only if everything before passed". Failed runs are the most important ones to record. The exception is a run where the tests never started (the `checks` job failed and the matrix was skipped): there is nothing to record, and a second red job would only confuse.
+- **The tested commit, not the merge commit.** On pull requests, `GITHUB_SHA` is a temporary merge commit that changes whenever `main` moves. The job records the PR's head commit instead, so "passed and failed on the same SHA" (Phase 3's flake signal) means the same code.
+- **Concurrent runs.** Two runs can finish together and both push. The script retries up to 5 times, each time rebuilding its line on top of the other run's commit, so neither line is lost. A `concurrency` group was considered and rejected: GitHub keeps only one pending job per group and cancels the others, which would drop history lines.
+- **Re-runs replace, not duplicate.** A re-run of the same run attempt replaces its earlier line.
+- **Same test in two jobs.** The `setup` project runs in both the `ui-chromium` and `a11y` jobs, so the same key appears twice. The worse status wins (failed beats flaky beats passed), so a setup failure in one job can't be hidden by a pass in the other.
+- **Least privilege.** The workflow is now `contents: read` at the top, and only the `history` job gets `contents: write`. PRs from forks skip the job, because their token can't push.
+- **Bot identity.** History commits are made by `github-actions[bot]`, not a person, so they're clearly machine-written.
+- **`tsx`** runs the TypeScript script directly. Phase 3 needs it for the agent anyway.
+
+**Checked locally** against a throwaway bare repository: the branch is created on first use; two runs give two lines; a push that loses a race (simulated with a git hook that pushes another run's line first) is retried and keeps both lines; 65 runs are trimmed to the newest 60.
+
+**Checked in CI** with a manual demo run on this branch (run 48433750150): the `demo` job failed with 3 failed and 1 flaky, the other three jobs passed, and the `history` job created the `ci-history` branch with its first line (37 tests, `demo: true`).
+
+### Finding: the Phase 1 flaky test, caught
+
+That first history line had a second flaky test that wasn't part of the demo: `product detail page matches the product card`, the one that failed once during Phase 1 and couldn't be reproduced. This time the error was kept:
+
+```
+Error: strict mode violation: getByTestId('inventory-item-name') resolved to 6 elements
+  > 21 |     await expect(productPage.name).toHaveText(name);
+```
+
+The cause is a **test bug**: `ProductPage.name` uses `getByTestId('inventory-item-name')`, the same id as the name on each of the six inventory cards. Sauce Demo changes the URL before the product list unmounts, so for a few milliseconds after `toHaveURL` passes, the locator matches six elements. A strict-mode violation fails straight away instead of retrying, which is why it took the run about 0.5 s and happens rarely.
+
+It is deliberately **not fixed in this phase**. It's a real, recorded flake for the Phase 3 flaky report to find. The fix is to scope the product page locators to the detail container, or wait for the inventory list to be gone before asserting.
+
+### Trade-offs rejected
+
+- **Random flakiness (`Math.random() < 0.5`).** Shows flakiness, but the demo then fails or passes by chance. Failing on attempt one only is deterministic.
+- **Storing history in artifacts or a database.** Artifacts expire and aren't browsable; a database is something to host and pay for. A git branch is enough for 60 lines.
+- **Recording only `main` runs.** Cleaner history, but flaky tests show up on PR branches too, and fewer runs means slower detection. Branch and event are recorded, so the reader can filter.
+- **Putting the category in test titles.** Easier to read, but it would leak the answer to the classifier.
+
+### Interview questions
+
+1. **How do you make a flaky test on purpose without making the demo itself flaky?**
+   Make it fail deterministically on the first attempt and pass on the retry, using `testInfo.retry`. It delays the app's script bundle once, which is a real cause of flakes. Playwright reports it as "flaky", which is exactly what the triage agent should recognise.
+
+2. **Why keep run history on a git branch?**
+   It's free, visible in the browser, and each run is a diff. Artifacts expire and have to be downloaded one by one. The trade-off is commit noise, so it's an orphan branch that never merges. At larger scale I'd move to a database or a test analytics service.
+
+3. **Two CI runs finish at the same moment. What happens to the history?**
+   Both try to push. One wins; the other's push is rejected, so it fetches the new branch, re-applies its line on top and pushes again, up to five times. I tested it by forcing a race with a git hook. I didn't use a concurrency group because GitHub cancels queued jobs in a group, which would silently drop runs.
