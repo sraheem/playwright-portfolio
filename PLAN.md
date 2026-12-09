@@ -1,6 +1,8 @@
 # Project plan: Playwright + AI agent portfolio
 
-Kickoff Mon Nov 23, 2026 · target finish Fri Dec 18, 2026 (4 weeks, ~8–10 hrs/week)
+Kickoff Mon Nov 23, 2026 · re-planned Dec 9 · target finish **Wed Dec 23, 2026**
+
+Task-level detail for each phase lives in [CLAUDE_CODE_PLAN.md](CLAUDE_CODE_PLAN.md); this file tracks progress.
 
 ## Objectives
 
@@ -13,6 +15,7 @@ Kickoff Mon Nov 23, 2026 · target finish Fri Dec 18, 2026 (4 weeks, ~8–10 hrs
 ## Success criteria
 
 - 25+ meaningful tests across UI, API and accessibility; full suite under 2 minutes in CI.
+- Classifier accuracy measured on a labelled eval set, with a CI gate against regressions.
 - Nightly CI green, with any flaky test caught by the agent rather than by hand.
 - Agent output: a Markdown triage summary posted to the GitHub Actions job summary.
 - MCP server usable from Claude Code with a one-line config.
@@ -29,9 +32,9 @@ Kickoff Mon Nov 23, 2026 · target finish Fri Dec 18, 2026 (4 weeks, ~8–10 hrs
 | Agent | Claude API (TypeScript SDK) | Failure triage and flaky-test detection |
 | MCP | `@modelcontextprotocol/sdk` | Exposes triage tools to Claude Code/Desktop |
 
-## Weekly plan
+## Schedule
 
-### Week 1 (Nov 23–29): Framework foundation
+### Week 1 (Nov 23–29): Framework foundation (done)
 - [x] Scaffold project: TypeScript, Playwright config with `ui-chromium` and `api` projects
 - [x] Page objects: Login, Inventory, Cart, Checkout; custom fixtures (`loggedIn`)
 - [x] UI tests: login (positive, locked-out, data-driven negatives, auth guard), cart, sorting, checkout end to end
@@ -41,29 +44,52 @@ Kickoff Mon Nov 23, 2026 · target finish Fri Dec 18, 2026 (4 weeks, ~8–10 hrs
 - [x] Confirm first green CI run (Nov 23)
 - [x] Add README status badge
 
-### Week 2 (Nov 30–Dec 6): Depth and polish
-- [ ] Accessibility checks with `@axe-core/playwright` (fits AODA/WCAG background)
-- [ ] Visual regression snapshot for inventory page
-- [ ] Network mocking example (`page.route`) for an error state
-- [ ] Auth state reuse via `storageState` setup project
-- [ ] Firefox + WebKit projects; mobile viewport project
-- [ ] ESLint + Prettier, `npm run lint` in CI
-- [ ] Optional: publish HTML report to GitHub Pages
+### Phase 0 (Dec 9): Cleanup
+- [x] Split the API token test into invalid-token and no-token cases
+- [x] Package metadata and MIT license
+- [x] Re-plan dates in this file
+- [x] Start `docs/WALKTHROUGH.md` with a Week 1 section
 
-### Week 3 (Dec 7–13): Claude failure-triage agent
-- [ ] `agent/` package: parse `test-results/results.json` + error-context files
-- [ ] Prompt Claude to classify each failure and suggest a fix; structured JSON output
-- [ ] Flaky detection: tests that passed on retry, plus pass/fail history across runs
-- [ ] CI step: run agent only on failure, write summary to `$GITHUB_STEP_SUMMARY`
-- [ ] `ANTHROPIC_API_KEY` as a GitHub secret; cap spend with small model and token limits
-- [ ] Seed a deliberately flaky test branch to demo the agent
+### Phase 1 (Dec 9–11): Depth, trimmed Week 2
+- [ ] ESLint + Prettier, lint step in CI
+- [ ] Auth state reuse via a `storageState` setup project
+- [ ] Network mocking with `page.route` (UI and API examples)
+- [ ] Accessibility scans with `@axe-core/playwright`, baseline of known violations, `a11y` CI job
+- [ ] Known product bugs (`problem_user`, `error_user`) as `test.fail()` tests
+- [ ] 25+ meaningful tests
+- Deferred: visual regression (snapshots are flaky across operating systems; not worth it in the time left)
+- Deferred: Firefox, WebKit and mobile projects (more CI minutes, little new learning; easy to add later)
+- Deferred: GitHub Pages report (the HTML report is already a CI artifact)
 
-### Week 4 (Dec 14–18): MCP server and launch
-- [ ] `mcp-server/`: tools `list_runs`, `get_failures`, `triage_failure`, `flaky_report`
-- [ ] Document Claude Code config (`claude mcp add ...`) and record demo GIF
-- [ ] README: architecture diagram, design decisions, how to run, what I would do at scale
-- [ ] Pin repo on GitHub; add to LinkedIn Featured and resume (Track A)
-- [ ] Write 5 interview talking points from the project
+### Phase 2 (Dec 12): Failure demo and run history
+- [ ] Demo failure suite, one of each type, behind `DEMO_FAILURES=1`
+- [ ] `demo_failures` input on the workflow's manual trigger
+- [ ] Run history appended to `history/runs.jsonl` on a `ci-history` branch
+
+### Phase 3 (Dec 12–16): Claude failure-triage agent
+- [ ] Parse the Playwright JSON report
+- [ ] Deterministic rules before any call to Claude
+- [ ] Claude classifier with structured (tool-use) output
+- [ ] Flaky-test report from run history
+- [ ] Markdown report in the GitHub job summary
+- [ ] `triage` CI job that runs only on failure
+
+### Phase 4 (Dec 16–17): Agent evals
+- [ ] Labelled dataset of 20–30 failures
+- [ ] `npm run eval` with accuracy, confusion matrix and cost
+- [ ] One prompt change measured before and after
+- [ ] CI gate on eval accuracy for changes to `agent/`
+
+### Phase 5 (Dec 17–21): MCP server
+- [ ] Tools: `list_runs`, `get_failures`, `triage_failure`, `flaky_report`
+- [ ] Setup documented in the README; tested from a clean clone
+- [ ] Scripted MCP client test in CI
+
+### Phase 6 (Dec 22–23): Launch
+- [ ] README rewrite with architecture diagram and eval results
+- [ ] Demo GIF
+- [ ] Draft interview talking points
+- [ ] Tag `v1.0.0`
 
 ## Risks
 
@@ -72,4 +98,4 @@ Kickoff Mon Nov 23, 2026 · target finish Fri Dec 18, 2026 (4 weeks, ~8–10 hrs
 | Public demo sites go down or change | Env-configurable base URLs; nightly run catches it; agent should classify as "environment" |
 | Restful Booker is shared, data can be mutated by others | Each test creates its own booking; unique last names |
 | Claude API cost | Run agent only on failure; small model; token limit |
-| Scope creep | Weeks 1, 3 and 4 are the must-haves; Week 2 items are optional polish |
+| Scope creep | Cut order is fixed in CLAUDE_CODE_PLAN.md: extra tests, network mocking, eval CI gate, MCP CI test. Never cut the agent, the MCP tools, the README or the demo |

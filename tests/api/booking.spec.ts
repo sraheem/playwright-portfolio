@@ -42,9 +42,15 @@ test.describe('Booking API', () => {
     expect((await api.get(bookingid)).status()).toBe(404);
   });
 
-  test('rejects update without a token', async () => {
+  test('rejects update with an invalid token', async () => {
     const { bookingid } = await (await api.create(newBooking())).json();
     const res = await api.update(bookingid, newBooking(), 'not-a-real-token');
+    expect(res.status()).toBe(403);
+  });
+
+  test('rejects update with no token', async () => {
+    const { bookingid } = await (await api.create(newBooking())).json();
+    const res = await api.update(bookingid, newBooking());
     expect(res.status()).toBe(403);
   });
 
