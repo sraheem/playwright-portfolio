@@ -48,7 +48,7 @@ Task-level detail for each phase lives in [CLAUDE_CODE_PLAN.md](CLAUDE_CODE_PLAN
 - [x] Split the API token test into invalid-token and no-token cases
 - [x] Package metadata and MIT license
 - [x] Re-plan dates in this file
-- [ ] Start `docs/WALKTHROUGH.md` with a Week 1 section
+- [x] Start `docs/WALKTHROUGH.md` with a Week 1 section
 
 ### Phase 1 (Dec 9–11): Depth, trimmed Week 2
 - [ ] ESLint + Prettier, lint step in CI
