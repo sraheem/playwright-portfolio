@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        project: [ui-chromium, api]
+        project: [ui-chromium, a11y, api]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -11,11 +11,14 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:a11y": "playwright test --project=a11y",
+    "a11y:baseline": "UPDATE_A11Y_BASELINE=1 playwright test --project=a11y"
   },
   "author": "Syed Raheem",
   "license": "MIT",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.6",

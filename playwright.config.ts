@@ -39,6 +39,12 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], ...sauceDemo, storageState: STANDARD_USER_STATE },
     },
     {
+      name: 'a11y',
+      testDir: './tests/a11y',
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], ...sauceDemo, storageState: STANDARD_USER_STATE },
+    },
+    {
       name: 'api',
       testDir: './tests/api',
       use: {

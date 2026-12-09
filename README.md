@@ -11,6 +11,18 @@ End-to-end UI and API test automation in **Playwright + TypeScript**, run in **G
 | UI (`tests/ui`) | [Sauce Demo](https://www.saucedemo.com) | Login (happy path, locked-out, data-driven negatives, auth guard), cart add/remove, price sorting, end-to-end checkout, checkout validation |
 | API (`tests/api`) | [Restful Booker](https://restful-booker.herokuapp.com) | Health check, create/read, full CRUD with token auth, invalid and missing token, bad credentials |
 
+## Accessibility findings
+
+Automated axe scans (WCAG 2.0/2.1 A and AA, which covers AODA's WCAG 2.0 AA requirement, plus axe best practices) on the login, inventory, cart and checkout pages. Recorded Dec 9, 2026 in [`tests/a11y/baseline.json`](tests/a11y/baseline.json); CI fails only on violations that are not in the baseline.
+
+| Page | Rule | Level | Impact | Element | Issue |
+| --- | --- | --- | --- | --- | --- |
+| All four | `page-has-heading-one` | Best practice | Moderate | `html` | No `<h1>`; screen-reader users can't jump to the main heading |
+| Login | `region` | Best practice | Moderate | `.login_logo` | Logo sits outside any landmark, so it is skipped by landmark navigation |
+| Inventory | `color-contrast` | WCAG 1.4.3 (AA) | Needs manual review | Product text | axe could not decide automatically; a person has to check it |
+
+**No WCAG A/AA violations were found automatically.** Automated tools catch only part of WCAG; keyboard flow, focus order and screen-reader announcements still need manual testing.
+
 ## Design
 
 ```
