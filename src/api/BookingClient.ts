@@ -9,8 +9,7 @@ export type Booking = {
   additionalneeds?: string;
 };
 
-const authHeaders = (token?: string): Record<string, string> =>
-  token ? { Cookie: `token=${token}` } : {};
+const authHeaders = (token?: string): Record<string, string> => (token ? { Cookie: `token=${token}` } : {});
 
 /** Thin typed client over the Restful Booker API. */
 export class BookingClient {

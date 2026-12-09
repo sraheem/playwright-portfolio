@@ -3,6 +3,7 @@ import { BookingClient, newBooking } from '../../src/api/BookingClient';
 
 test.describe('Booking API', () => {
   let api: BookingClient;
+
   test.beforeEach(({ request }) => {
     api = new BookingClient(request);
   });

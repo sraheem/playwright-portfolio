@@ -9,7 +9,22 @@ on:
   workflow_dispatch:
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+
   test:
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -23,7 +38,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run typecheck
       - name: Install browsers
         if: matrix.project != 'api'
         run: npx playwright install --with-deps chromium
