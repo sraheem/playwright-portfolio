@@ -9,6 +9,9 @@ export type Booking = {
   additionalneeds?: string;
 };
 
+const authHeaders = (token?: string): Record<string, string> =>
+  token ? { Cookie: `token=${token}` } : {};
+
 /** Thin typed client over the Restful Booker API. */
 export class BookingClient {
   constructor(private readonly request: APIRequestContext) {}
@@ -34,16 +37,17 @@ export class BookingClient {
     return this.request.get(`/booking/${id}`);
   }
 
-  update(id: number, booking: Booking, token: string) {
-    return this.request.put(`/booking/${id}`, { data: booking, headers: { Cookie: `token=${token}` } });
+  /** Omit the token to send the request with no auth Cookie at all. */
+  update(id: number, booking: Booking, token?: string) {
+    return this.request.put(`/booking/${id}`, { data: booking, headers: authHeaders(token) });
   }
 
-  patch(id: number, partial: Partial<Booking>, token: string) {
-    return this.request.patch(`/booking/${id}`, { data: partial, headers: { Cookie: `token=${token}` } });
+  patch(id: number, partial: Partial<Booking>, token?: string) {
+    return this.request.patch(`/booking/${id}`, { data: partial, headers: authHeaders(token) });
   }
 
   delete(id: number, token?: string) {
-    return this.request.delete(`/booking/${id}`, { headers: token ? { Cookie: `token=${token}` } : {} });
+    return this.request.delete(`/booking/${id}`, { headers: authHeaders(token) });
   }
 }
 
