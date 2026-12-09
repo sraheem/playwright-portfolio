@@ -25,6 +25,10 @@ Sauce Demo ships deliberate bugs for some users. These tests assert the correct 
 | `problem_user` | Typing a last name overwrites the First Name field |
 | `error_user` | The Finish button does nothing on the last checkout step |
 
+### Failure demo
+
+`tests/demo` holds four tests that fail on purpose, one of each kind the triage agent has to recognise: a product bug, a test bug, a flaky test and an environment outage. They are skipped unless `DEMO_FAILURES=1` is set, and don't count toward the 32. See [tests/demo/README.md](tests/demo/README.md).
+
 ## Accessibility findings
 
 Automated axe scans (WCAG 2.0/2.1 A and AA, which covers AODA's WCAG 2.0 AA requirement, plus axe best practices) on the login, inventory, cart and checkout pages. Recorded Dec 9, 2026 in [`tests/a11y/baseline.json`](tests/a11y/baseline.json); CI fails only on violations that are not in the baseline.
@@ -52,6 +56,10 @@ tests/
   ui/           Browser tests (project: ui-chromium)
   a11y/         Accessibility scans + baseline.json (project: a11y)
   api/          API tests, no browser (project: api)
+  demo/         Deliberate failures for the triage agent, off by default (project: demo)
+scripts/
+  record-run.ts       Turns a run's JSON reports into one history line
+  publish-history.sh  Pushes that line to history/runs.jsonl on the ci-history branch
 ```
 
 - **Page objects + fixtures** keep tests readable: `test('...', async ({ inventory, cartPage }) => ...)`.
@@ -63,6 +71,8 @@ tests/
 - **Lint**: ESLint with type-aware rules (a missing `await` is an error) and Playwright's recommended rules; Prettier for formatting.
 - **CI** runs typecheck, lint and format checks first, then UI, accessibility and API as a parallel matrix. Retries twice, keeps traces on first retry, and uploads the HTML report.
 - **JSON reporter** output (`test-results/results.json`) is the input for the triage agent.
+- **Run history**: after every CI run, a `history` job merges the per-project reports into one line (per-test status: passed, failed, flaky or skipped) and appends it to [`history/runs.jsonl`](https://github.com/sraheem/playwright-portfolio/blob/ci-history/history/runs.jsonl) on the `ci-history` branch, keeping the last 60 runs. That history is what flaky-test detection reads.
+- **Failure demo on demand**: run the workflow from the Actions tab with **demo_failures** ticked to get a red run with one failure of each type.
 
 ## Run locally
 
@@ -77,6 +87,8 @@ npm run test:smoke    # @smoke tagged
 npm run lint          # ESLint (warnings fail)
 npm run format:check  # Prettier
 npm run report        # open the HTML report
+
+DEMO_FAILURES=1 npx playwright test tests/demo   # failure demo: 3 failed, 1 flaky
 ```
 
 Base URLs can be overridden with `UI_BASE_URL` and `API_BASE_URL`. To re-record the accessibility baseline after a deliberate change, run `npm run a11y:baseline` and review the diff of `tests/a11y/baseline.json`.
