@@ -67,12 +67,12 @@ Task-level detail for each phase lives in [CLAUDE_CODE_PLAN.md](CLAUDE_CODE_PLAN
 - [x] Run history appended to `history/runs.jsonl` on a `ci-history` branch
 
 ### Phase 3 (Dec 12–16): Claude failure-triage agent
-- [ ] Parse the Playwright JSON report
-- [ ] Deterministic rules before any call to Claude
-- [ ] Claude classifier with structured (tool-use) output
-- [ ] Flaky-test report from run history
-- [ ] Markdown report in the GitHub job summary
-- [ ] `triage` CI job that runs only on failure
+- [x] Parse the Playwright JSON report
+- [x] Deterministic rules before any call to Claude
+- [x] Claude classifier with structured (tool-use) output
+- [x] Flaky-test report from run history
+- [x] Markdown report in the GitHub job summary
+- [x] `triage` CI job that runs only on failure
 
 ### Phase 4 (Dec 16–17): Agent evals
 - [ ] Labelled dataset of 20–30 failures
