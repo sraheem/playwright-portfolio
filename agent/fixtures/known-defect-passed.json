@@ -1,0 +1,72 @@
+{
+  "config": {
+    "configFile": "/home/runner/work/playwright-portfolio/playwright-portfolio/playwright.config.ts",
+    "rootDir": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests",
+    "version": "1.63.0"
+  },
+  "suites": [
+    {
+      "title": "ui/known-defects.spec.ts",
+      "file": "ui/known-defects.spec.ts",
+      "line": 0,
+      "column": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Known product defects",
+          "file": "ui/known-defects.spec.ts",
+          "line": 4,
+          "column": 6,
+          "specs": [
+            {
+              "title": "problem_user sees the correct product images",
+              "ok": false,
+              "tags": [],
+              "id": "a1",
+              "file": "ui/known-defects.spec.ts",
+              "line": 9,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [{ "type": "fail" }],
+                  "expectedStatus": "failed",
+                  "projectId": "ui-chromium",
+                  "projectName": "ui-chromium",
+                  "status": "unexpected",
+                  "results": [
+                    { "workerIndex": 0, "parallelIndex": 0, "status": "passed", "duration": 1200, "retry": 0, "errors": [], "attachments": [] }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "standard_user checkout totals add up",
+              "ok": true,
+              "tags": [],
+              "id": "a2",
+              "file": "ui/known-defects.spec.ts",
+              "line": 20,
+              "column": 3,
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "ui-chromium",
+                  "projectName": "ui-chromium",
+                  "status": "expected",
+                  "results": [
+                    { "workerIndex": 0, "parallelIndex": 0, "status": "passed", "duration": 900, "retry": 0, "errors": [], "attachments": [] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": { "startTime": "2026-12-10T00:00:00.000Z", "duration": 2100, "expected": 1, "skipped": 0, "unexpected": 1, "flaky": 0 }
+}

@@ -13,11 +13,13 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:a11y": "playwright test --project=a11y",
-    "a11y:baseline": "UPDATE_A11Y_BASELINE=1 playwright test --project=a11y"
+    "a11y:baseline": "UPDATE_A11Y_BASELINE=1 playwright test --project=a11y",
+    "test:unit": "vitest run"
   },
   "author": "Syed Raheem",
   "license": "MIT",
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
@@ -28,7 +30,9 @@
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",
     "typescript": "~6.0.0",
-    "typescript-eslint": "^8.75.0"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   },
   "repository": {
     "type": "git",
