@@ -31,6 +31,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      - run: npm run test:unit
 
   test:
     needs: checks
@@ -97,3 +98,41 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           scripts/publish-history.sh reports
+
+  triage:
+    # Explains each failure in the job summary: deterministic rules first, then
+    # Claude for the rest, plus flaky tests from run history. Runs only when the
+    # tests failed, so green runs never call Claude. It reads the API secret, so
+    # it never runs for fork PRs, and it can only read the repo: its one output
+    # is $GITHUB_STEP_SUMMARY. Waits for history so this run is in the flaky report.
+    needs: [test, history]
+    if: ${{ !cancelled() && needs.test.result == 'failure' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download results from every test job
+        uses: actions/download-artifact@v4
+        with:
+          pattern: playwright-report-*
+          path: reports
+      - name: Fetch run history
+        run: |
+          if git fetch -q --depth=1 origin ci-history; then
+            git show FETCH_HEAD:history/runs.jsonl > runs.jsonl
+            echo "History: $(wc -l < runs.jsonl) runs"
+          else
+            echo "No ci-history branch yet; the flaky-test section will say so."
+          fi
+      - name: Triage failures
+        env:
+          # Without this secret the agent still writes a rules-only report.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npx tsx agent/src/index.ts --reports reports --history runs.jsonl
