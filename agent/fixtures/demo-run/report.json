@@ -1,0 +1,539 @@
+{
+  "config": {
+    "configFile": "/home/runner/work/playwright-portfolio/playwright-portfolio/playwright.config.ts",
+    "rootDir": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests",
+    "version": "1.63.0"
+  },
+  "suites": [
+    {
+      "title": "demo/cart-badge.spec.ts",
+      "file": "demo/cart-badge.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "cart badge counts the item just added",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "demo",
+              "projectName": "demo",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2580,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('shopping-cart-badges')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('shopping-cart-badges') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('shopping-cart-badges')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('shopping-cart-badges')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('shopping-cart-badges') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('shopping-cart-badges')\u001b[22m\n\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts:8:58",
+                    "location": {
+                      "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts",
+                      "column": 58,
+                      "line": 8
+                    },
+                    "snippet": "\u001b[0m \u001b[90m  6 |\u001b[39m   \u001b[36mawait\u001b[39m loggedIn\u001b[33m.\u001b[39maddToCart(\u001b[32m'Sauce Labs Backpack'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m  7 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  8 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'shopping-cart-badges'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'1'\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m2\u001b[39m_000 })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m  9 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 10 |\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts",
+                        "column": 58,
+                        "line": 8
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('shopping-cart-badges')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('shopping-cart-badges') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('shopping-cart-badges')\u001b[22m\n\n\n   6 |   await loggedIn.addToCart('Sauce Labs Backpack');\n   7 |\n>  8 |   await expect(page.getByTestId('shopping-cart-badges')).toHaveText('1', { timeout: 2_000 });\n     |                                                          ^\n   9 | });\n  10 |\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts:8:58"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T23:59:02.570Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/cart-badge-cart-badge-counts-the-item-just-added-demo/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/cart-badge-cart-badge-counts-the-item-just-added-demo/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/cart-badge-cart-badge-counts-the-item-just-added-demo/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts",
+                    "column": 58,
+                    "line": 8
+                  }
+                },
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 2710,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('shopping-cart-badges')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('shopping-cart-badges') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('shopping-cart-badges')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('shopping-cart-badges')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('shopping-cart-badges') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('shopping-cart-badges')\u001b[22m\n\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts:8:58",
+                    "location": {
+                      "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts",
+                      "column": 58,
+                      "line": 8
+                    },
+                    "snippet": "\u001b[0m \u001b[90m  6 |\u001b[39m   \u001b[36mawait\u001b[39m loggedIn\u001b[33m.\u001b[39maddToCart(\u001b[32m'Sauce Labs Backpack'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m  7 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  8 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByTestId(\u001b[32m'shopping-cart-badges'\u001b[39m))\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'1'\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m2\u001b[39m_000 })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                          \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m  9 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 10 |\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts",
+                        "column": 58,
+                        "line": 8
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('shopping-cart-badges')\nExpected: \u001b[32m\"1\"\u001b[39m\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('shopping-cart-badges') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('shopping-cart-badges')\u001b[22m\n\n\n   6 |   await loggedIn.addToCart('Sauce Labs Backpack');\n   7 |\n>  8 |   await expect(page.getByTestId('shopping-cart-badges')).toHaveText('1', { timeout: 2_000 });\n     |                                                          ^\n   9 | });\n  10 |\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts:8:58"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-12-09T23:59:05.561Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/cart-badge-cart-badge-counts-the-item-just-added-demo-retry1/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/cart-badge-cart-badge-counts-the-item-just-added-demo-retry1/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/cart-badge-cart-badge-counts-the-item-just-added-demo-retry1/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/cart-badge-cart-badge-counts-the-item-just-added-demo-retry1/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/cart-badge.spec.ts",
+                    "column": 58,
+                    "line": 8
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "140cb8745baaff1f5156-1f0c8bdbbb9f8955c196",
+          "file": "demo/cart-badge.spec.ts",
+          "line": 5,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "demo/login-render.spec.ts",
+      "file": "demo/login-render.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "login form renders promptly",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "demo",
+              "projectName": "demo",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 2391,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('login-button')\nExpected: visible\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByTestId('login-button') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('login-button')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('login-button')\nExpected: visible\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByTestId('login-button') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('login-button')\u001b[22m\n\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/login-render.spec.ts:17:34",
+                    "location": {
+                      "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/login-render.spec.ts",
+                      "column": 34,
+                      "line": 17
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 15 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/'\u001b[39m\u001b[33m,\u001b[39m { waitUntil\u001b[33m:\u001b[39m \u001b[32m'commit'\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 16 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m   \u001b[36mawait\u001b[39m expect(loginPage\u001b[33m.\u001b[39msubmit)\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m2\u001b[39m_000 })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/login-render.spec.ts",
+                        "column": 34,
+                        "line": 17
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByTestId('login-button')\nExpected: visible\nTimeout: 2000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByTestId('login-button') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('login-button')\u001b[22m\n\n\n  15 |   await page.goto('/', { waitUntil: 'commit' });\n  16 |\n> 17 |   await expect(loginPage.submit).toBeVisible({ timeout: 2_000 });\n     |                                  ^\n  18 | });\n  19 |\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/login-render.spec.ts:17:34"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T23:59:02.554Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/login-render-login-form-renders-promptly-demo/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/login-render-login-form-renders-promptly-demo/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/login-render-login-form-renders-promptly-demo/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/login-render.spec.ts",
+                    "column": 34,
+                    "line": 17
+                  }
+                },
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 509,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-12-09T23:59:05.292Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/login-render-login-form-renders-promptly-demo-retry1/trace.zip"
+                    }
+                  ]
+                }
+              ],
+              "status": "flaky"
+            }
+          ],
+          "id": "331a9bbfc680436549c9-594f8e24b7415fa007dc",
+          "file": "demo/login-render.spec.ts",
+          "line": 5,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "demo/sorting.spec.ts",
+      "file": "demo/sorting.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "problem_user can sort products by price, low to high",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "demo",
+              "projectName": "demo",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 2569,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('inventory-item-price').first()\nExpected: \u001b[32m\"$\u001b[7m7\u001b[27m.99\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7m29\u001b[27m.99\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('inventory-item-price').first() with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('inventory-item-price').first()\u001b[22m\n\u001b[2m    21 \u00d7 locator resolved to <div class=\"inventory_item_price\" data-test=\"inventory-item-price\">$29.99</div>\u001b[22m\n\u001b[2m       - unexpected value \"$29.99\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('inventory-item-price').first()\nExpected: \u001b[32m\"$\u001b[7m7\u001b[27m.99\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7m29\u001b[27m.99\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('inventory-item-price').first() with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('inventory-item-price').first()\u001b[22m\n\u001b[2m    21 \u00d7 locator resolved to <div class=\"inventory_item_price\" data-test=\"inventory-item-price\">$29.99</div>\u001b[22m\n\u001b[2m       - unexpected value \"$29.99\"\u001b[22m\n\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts:14:50",
+                    "location": {
+                      "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts",
+                      "column": 50,
+                      "line": 14
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 12 |\u001b[39m   \u001b[36mawait\u001b[39m inventoryPage\u001b[33m.\u001b[39msortBy(\u001b[32m'lohi'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 13 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 14 |\u001b[39m   \u001b[36mawait\u001b[39m expect(inventoryPage\u001b[33m.\u001b[39mitemPrices\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$7.99'\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m2\u001b[39m_000 })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 15 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 16 |\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts",
+                        "column": 50,
+                        "line": 14
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('inventory-item-price').first()\nExpected: \u001b[32m\"$\u001b[7m7\u001b[27m.99\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7m29\u001b[27m.99\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('inventory-item-price').first() with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('inventory-item-price').first()\u001b[22m\n\u001b[2m    21 \u00d7 locator resolved to <div class=\"inventory_item_price\" data-test=\"inventory-item-price\">$29.99</div>\u001b[22m\n\u001b[2m       - unexpected value \"$29.99\"\u001b[22m\n\n\n  12 |   await inventoryPage.sortBy('lohi');\n  13 |\n> 14 |   await expect(inventoryPage.itemPrices.first()).toHaveText('$7.99', { timeout: 2_000 });\n     |                                                  ^\n  15 | });\n  16 |\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts:14:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T23:59:05.887Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/sorting-problem-user-can-sort-products-by-price-low-to-high-demo/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/sorting-problem-user-can-sort-products-by-price-low-to-high-demo/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/sorting-problem-user-can-sort-products-by-price-low-to-high-demo/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts",
+                    "column": 50,
+                    "line": 14
+                  }
+                },
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 2666,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('inventory-item-price').first()\nExpected: \u001b[32m\"$\u001b[7m7\u001b[27m.99\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7m29\u001b[27m.99\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('inventory-item-price').first() with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('inventory-item-price').first()\u001b[22m\n\u001b[2m    21 \u00d7 locator resolved to <div class=\"inventory_item_price\" data-test=\"inventory-item-price\">$29.99</div>\u001b[22m\n\u001b[2m       - unexpected value \"$29.99\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('inventory-item-price').first()\nExpected: \u001b[32m\"$\u001b[7m7\u001b[27m.99\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7m29\u001b[27m.99\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('inventory-item-price').first() with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('inventory-item-price').first()\u001b[22m\n\u001b[2m    21 \u00d7 locator resolved to <div class=\"inventory_item_price\" data-test=\"inventory-item-price\">$29.99</div>\u001b[22m\n\u001b[2m       - unexpected value \"$29.99\"\u001b[22m\n\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts:14:50",
+                    "location": {
+                      "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts",
+                      "column": 50,
+                      "line": 14
+                    },
+                    "snippet": "\u001b[0m \u001b[90m 12 |\u001b[39m   \u001b[36mawait\u001b[39m inventoryPage\u001b[33m.\u001b[39msortBy(\u001b[32m'lohi'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 13 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 14 |\u001b[39m   \u001b[36mawait\u001b[39m expect(inventoryPage\u001b[33m.\u001b[39mitemPrices\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoHaveText(\u001b[32m'$7.99'\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m2\u001b[39m_000 })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                  \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 15 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 16 |\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts",
+                        "column": 50,
+                        "line": 14
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('inventory-item-price').first()\nExpected: \u001b[32m\"$\u001b[7m7\u001b[27m.99\"\u001b[39m\nReceived: \u001b[31m\"$\u001b[7m29\u001b[27m.99\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveText\" getByTestId('inventory-item-price').first() with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('inventory-item-price').first()\u001b[22m\n\u001b[2m    21 \u00d7 locator resolved to <div class=\"inventory_item_price\" data-test=\"inventory-item-price\">$29.99</div>\u001b[22m\n\u001b[2m       - unexpected value \"$29.99\"\u001b[22m\n\n\n  12 |   await inventoryPage.sortBy('lohi');\n  13 |\n> 14 |   await expect(inventoryPage.itemPrices.first()).toHaveText('$7.99', { timeout: 2_000 });\n     |                                                  ^\n  15 | });\n  16 |\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts:14:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-12-09T23:59:08.772Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/sorting-problem-user-can-sort-products-by-price-low-to-high-demo-retry1/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/sorting-problem-user-can-sort-products-by-price-low-to-high-demo-retry1/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/sorting-problem-user-can-sort-products-by-price-low-to-high-demo-retry1/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/sorting-problem-user-can-sort-products-by-price-low-to-high-demo-retry1/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/sorting.spec.ts",
+                    "column": 50,
+                    "line": 14
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "756570f503145420c27a-0c51a1ad7cda23890ad6",
+          "file": "demo/sorting.spec.ts",
+          "line": 6,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "demo/storefront.spec.ts",
+      "file": "demo/storefront.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "storefront home page opens",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "demo",
+              "projectName": "demo",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 215,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at https://www.saucedemo.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.saucedemo.com/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at https://www.saucedemo.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.saucedemo.com/\", waiting until \"load\"\u001b[22m\n\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts:10:14",
+                    "location": {
+                      "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts",
+                      "column": 14,
+                      "line": 10
+                    },
+                    "snippet": "\u001b[0m \u001b[90m  8 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mroute(\u001b[32m`${origin}/**`\u001b[39m\u001b[33m,\u001b[39m (route) \u001b[33m=>\u001b[39m route\u001b[33m.\u001b[39mabort(\u001b[32m'connectionrefused'\u001b[39m))\u001b[33m;\u001b[39m\n \u001b[90m  9 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 10 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 11 |\u001b[39m\n \u001b[90m 12 |\u001b[39m   \u001b[36mawait\u001b[39m expect(loginPage\u001b[33m.\u001b[39msubmit)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 13 |\u001b[39m })\u001b[33m;\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts",
+                        "column": 14,
+                        "line": 10
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at https://www.saucedemo.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.saucedemo.com/\", waiting until \"load\"\u001b[22m\n\n\n   8 |   await page.route(`${origin}/**`, (route) => route.abort('connectionrefused'));\n   9 |\n> 10 |   await page.goto('/');\n     |              ^\n  11 |\n  12 |   await expect(loginPage.submit).toBeVisible();\n  13 | });\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts:10:14"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-09T23:59:08.761Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/storefront-storefront-home-page-opens-demo/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/storefront-storefront-home-page-opens-demo/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/storefront-storefront-home-page-opens-demo/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts",
+                    "column": 14,
+                    "line": 10
+                  }
+                },
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 189,
+                  "error": {
+                    "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at https://www.saucedemo.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.saucedemo.com/\", waiting until \"load\"\u001b[22m\n",
+                    "stack": "Error: page.goto: net::ERR_CONNECTION_REFUSED at https://www.saucedemo.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.saucedemo.com/\", waiting until \"load\"\u001b[22m\n\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts:10:14",
+                    "location": {
+                      "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts",
+                      "column": 14,
+                      "line": 10
+                    },
+                    "snippet": "\u001b[0m \u001b[90m  8 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mroute(\u001b[32m`${origin}/**`\u001b[39m\u001b[33m,\u001b[39m (route) \u001b[33m=>\u001b[39m route\u001b[33m.\u001b[39mabort(\u001b[32m'connectionrefused'\u001b[39m))\u001b[33m;\u001b[39m\n \u001b[90m  9 |\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 10 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgoto(\u001b[32m'/'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 11 |\u001b[39m\n \u001b[90m 12 |\u001b[39m   \u001b[36mawait\u001b[39m expect(loginPage\u001b[33m.\u001b[39msubmit)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 13 |\u001b[39m })\u001b[33m;\u001b[39m\u001b[0m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts",
+                        "column": 14,
+                        "line": 10
+                      },
+                      "message": "Error: page.goto: net::ERR_CONNECTION_REFUSED at https://www.saucedemo.com/\nCall log:\n\u001b[2m  - navigating to \"https://www.saucedemo.com/\", waiting until \"load\"\u001b[22m\n\n\n   8 |   await page.route(`${origin}/**`, (route) => route.abort('connectionrefused'));\n   9 |\n> 10 |   await page.goto('/');\n     |              ^\n  11 |\n  12 |   await expect(loginPage.submit).toBeVisible();\n  13 | });\n    at /home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts:10:14"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 1,
+                  "startTime": "2026-12-09T23:59:09.343Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "screenshot",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/storefront-storefront-home-page-opens-demo-retry1/test-failed-1.png"
+                    },
+                    {
+                      "name": "video",
+                      "contentType": "video/webm",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/storefront-storefront-home-page-opens-demo-retry1/video.webm"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/storefront-storefront-home-page-opens-demo-retry1/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/home/runner/work/playwright-portfolio/playwright-portfolio/test-results/storefront-storefront-home-page-opens-demo-retry1/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/playwright-portfolio/playwright-portfolio/tests/demo/storefront.spec.ts",
+                    "column": 14,
+                    "line": 10
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "972707a4d1c1162f8b74-871d579738756a3cc38e",
+          "file": "demo/storefront.spec.ts",
+          "line": 5,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-09T23:59:02.260Z",
+    "duration": 9350.114000000001,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 1
+  }
+}

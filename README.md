@@ -1,6 +1,6 @@
 # Playwright TypeScript Portfolio
 
-End-to-end UI and API test automation in **Playwright + TypeScript**, run in **GitHub Actions**, with a Claude-powered failure-triage agent and MCP server (in progress — see [PLAN.md](PLAN.md)).
+End-to-end UI and API test automation in **Playwright + TypeScript**, run in **GitHub Actions**, with a Claude-powered failure-triage agent (MCP server in progress — see [PLAN.md](PLAN.md)).
 
 [![Playwright tests](https://github.com/sraheem/playwright-portfolio/actions/workflows/playwright.yml/badge.svg)](https://github.com/sraheem/playwright-portfolio/actions/workflows/playwright.yml)
 
@@ -60,6 +60,11 @@ tests/
 scripts/
   record-run.ts       Turns a run's JSON reports into one history line
   publish-history.sh  Pushes that line to history/runs.jsonl on the ci-history branch
+agent/
+  src/          Failure-triage agent: parse → rules → Claude classifier → flaky report → Markdown
+  prompts/      The classifier's system prompt
+  test/         vitest unit tests (npm run test:unit)
+  fixtures/     A saved demo-run report, a test.fail() case and a snapshot of the run history
 ```
 
 - **Page objects + fixtures** keep tests readable: `test('...', async ({ inventory, cartPage }) => ...)`.
@@ -72,6 +77,7 @@ scripts/
 - **CI** runs typecheck, lint and format checks first, then UI, accessibility and API as a parallel matrix. Retries twice, keeps traces on first retry, and uploads the HTML report.
 - **JSON reporter** output (`test-results/results.json`) is the input for the triage agent.
 - **Run history**: after every CI run, a `history` job merges the per-project reports into one line (per-test status: passed, failed, flaky or skipped) and appends it to [`history/runs.jsonl`](https://github.com/sraheem/playwright-portfolio/blob/ci-history/history/runs.jsonl) on the `ci-history` branch, keeping the last 60 runs. That history is what flaky-test detection reads.
+- **Failure triage agent**: when a CI run fails, a `triage` job explains each failure in the job summary. Deterministic rules decide the clear cases first (passed on retry → flaky; connection errors, `net::ERR_*`, page load timeouts and 5xx → environment; a `test.fail()` test that passed → known defect passed). Only the rest go to Claude (`claude-haiku-5-5`, one failure per call, at most 10 per run), which returns a category, confidence, evidence and a suggested fix through a strictly-typed tool. A flaky-test section lists tests flaky in 2+ of the last 20 runs, or that passed and failed on the same commit. Without an `ANTHROPIC_API_KEY` secret it still writes a rules-only report.
 - **Failure demo on demand**: run the workflow from the Actions tab with **demo_failures** ticked to get a red run with one failure of each type.
 
 ## Run locally
@@ -86,9 +92,11 @@ npm run test:api      # API only
 npm run test:smoke    # @smoke tagged
 npm run lint          # ESLint (warnings fail)
 npm run format:check  # Prettier
+npm run test:unit     # agent unit tests (vitest)
 npm run report        # open the HTML report
 
 DEMO_FAILURES=1 npx playwright test tests/demo   # failure demo: 3 failed, 1 flaky
+npx tsx agent/src/index.ts --reports test-results  # triage the last local run (rules only without ANTHROPIC_API_KEY)
 ```
 
 Base URLs can be overridden with `UI_BASE_URL` and `API_BASE_URL`. To re-record the accessibility baseline after a deliberate change, run `npm run a11y:baseline` and review the diff of `tests/a11y/baseline.json`.

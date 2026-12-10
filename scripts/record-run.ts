@@ -29,17 +29,18 @@ export interface RunRecord {
   tests: Record<string, TestStatus>;
 }
 
-// The parts of Playwright's JSON report this script reads.
-interface JsonTest {
+// The parts of Playwright's JSON report this script reads. The triage agent
+// (agent/src/parse.ts) extends these with the fields it needs.
+export interface JsonTest {
   projectName: string;
   status: TestStatus;
 }
-interface JsonSpec {
+export interface JsonSpec {
   title: string;
   file: string;
   tests: JsonTest[];
 }
-interface JsonSuite {
+export interface JsonSuite {
   title: string;
   file: string;
   specs?: JsonSpec[];
@@ -50,13 +51,18 @@ export interface JsonReport {
   suites: JsonSuite[];
 }
 
+/** The history key of one test: "project › file › describe › title". */
+export function testKey(project: string, file: string, describes: string[], title: string): string {
+  return [project, file, ...describes, title].join(' › ');
+}
+
 /** Flattens a report to "project › file › describe › title" → status. */
 export function collectTests(report: JsonReport): Record<string, TestStatus> {
   const out: Record<string, TestStatus> = {};
   const walk = (suite: JsonSuite, titles: string[]) => {
     for (const spec of suite.specs ?? []) {
       for (const t of spec.tests) {
-        out[[t.projectName, spec.file, ...titles, spec.title].join(' › ')] = t.status;
+        out[testKey(t.projectName, spec.file, titles, spec.title)] = t.status;
       }
     }
     for (const child of suite.suites ?? []) walk(child, [...titles, child.title]);

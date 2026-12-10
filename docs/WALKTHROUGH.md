@@ -278,3 +278,128 @@ It is deliberately **not fixed in this phase**. It's a real, recorded flake for 
 
 3. **Two CI runs finish at the same moment. What happens to the history?**
    Both try to push. One wins; the other's push is rejected, so it fetches the new branch, re-applies its line on top and pushes again, up to five times. I tested it by forcing a race with a git hook. I didn't use a concurrency group because GitHub cancels queued jobs in a group, which would silently drop runs.
+
+## Phase 3: Claude failure-triage agent (Dec 10)
+
+### What was built
+
+When a CI run fails, a `triage` job writes a report into the GitHub Actions job summary: one line per failure with a category (product bug, test bug, flaky, environment), a confidence, the evidence and a suggested fix, plus a section of flaky tests found in the run history.
+
+```
+results.json (one per CI job) ──► parse.ts ──► rules.ts ──► classify.ts (Claude, only if no rule fired)
+history/runs.jsonl (ci-history) ──► flaky.ts ─────────────────────────────┐
+                                              triage.ts ──► report.ts ──► $GITHUB_STEP_SUMMARY
+```
+
+| File | Job |
+| --- | --- |
+| `agent/src/parse.ts` | Reads the JSON report(s) and returns one record per `unexpected` or `flaky` test |
+| `agent/src/rules.ts` | Classifies the clear cases without Claude |
+| `agent/src/classify.ts` | Sends one undecided failure to Claude and validates the answer |
+| `agent/prompts/classify.md` | The classifier's system prompt |
+| `agent/src/flaky.ts` | Flags flaky tests from the run history |
+| `agent/src/triage.ts` | Rules first, then Claude, with the per-run cap and the no-key path |
+| `agent/src/report.ts` | Renders the Markdown and writes it to the job summary |
+| `agent/src/index.ts` | The CLI the CI job runs |
+
+There are 63 unit tests (vitest) in `agent/test/`, run by `npm run test:unit` in the CI `checks` job. None of them call the real API.
+
+### 3.1 Parser
+
+Walks `suites → specs → tests → results` and, for every test whose status is `unexpected` or `flaky`, keeps: the history key, title path, project, spec file and failing line, retries, final status, the error trimmed to 2 KB, and the paths of the `error-context.md` and trace attachments.
+
+- **The failing line is taken from the stack frame inside the spec file**, not from `error.location`. When the failure happens inside a page object, the location points at `src/pages/…`, but the useful line for a reader (and for Claude) is the test step that called it.
+- **Attachment paths are re-rooted.** The report stores absolute paths from the runner that ran the tests (`/home/runner/work/…`). The triage job downloads the artifact into a different folder, so the parser re-roots each path next to the report: Playwright writes the report and the per-test folders into the same output folder.
+- **Reuses the history types.** `scripts/record-run.ts` now exports its report types and a `testKey()` helper, so a failure and its history line use exactly the same key. Without that, the report couldn't line up a failure with its flake rate.
+- **ANSI colour codes are stripped.** Playwright colours its messages; the codes are noise to a reader and cost tokens.
+- **The fixture is a real report.** `agent/fixtures/demo-run/report.json` is a demo-suite run with its `error-context.md` files, paths rewritten to look like a CI runner so the re-rooting is exercised. (The CI artifacts couldn't be downloaded from this sandbox, so it was produced by running the same demo suite locally.)
+
+### 3.2 Rules first
+
+| Rule | Signal | Category |
+| --- | --- | --- |
+| `known-defect-passed` | `expectedStatus` is `failed` (a `test.fail()` test) and the last attempt passed | product-bug-fixed |
+| `passed-on-retry` | Playwright's own `flaky` status | flaky |
+| `connection-error` | `ECONNREFUSED`, `ENOTFOUND`, `ECONNRESET`, `EAI_AGAIN` | environment |
+| `browser-network-error` | `net::ERR_*` | environment |
+| `navigation-timeout` | `page.goto/reload/goBack/goForward: Timeout …ms exceeded` | environment |
+| `server-error` | A 5xx status line, or `Expected: 2xx` / `Received: 5xx` | environment |
+
+Why rules first:
+
+- **Cost.** Each of these is free; Claude is called only for the failures that need judgement. In the demo run, two of the four failures never reach Claude.
+- **Predictability.** A rule gives the same answer every time and can be unit-tested line by line. Nobody has to wonder whether the model was having an off day when it called an outage a test bug.
+- **They only fire when the signal is unambiguous.** `page.waitForURL` timing out is deliberately *not* an environment rule: it usually means the app didn't navigate, which is a product or test question. A 4xx isn't either: that's the API answering.
+- **Order matters.** `passed-on-retry` runs before the environment rules: a test that hit `net::ERR_CONNECTION_RESET` and then passed was intermittent, and "flaky" is the more useful answer.
+
+### 3.3 Claude classifier
+
+- **One failure per call.** Batching would be cheaper in requests but lets one failure's evidence bleed into another's answer, and a single bad answer would spoil the batch.
+- **Input:** the title, project, file and line, the error message, the test source ±30 lines with the failing line marked `>`, and the `# Page snapshot` section of `error-context.md` when there is one. Only that section: the file also contains Playwright's own instructions to an AI and duplicates of the error and source.
+- **Structured output through tool use.** A `record_triage` tool with `strict: true` and a JSON schema (`category` enum, `confidence`, `evidence`, `suggested_fix`), and `tool_choice` forcing that tool. On Haiku 5.5 a forced tool call skips thinking, which also keeps the answer inside `max_tokens: 600`.
+- **zod validates anyway.** Strict mode guarantees the shape; zod also checks that confidence is between 0 and 1 and the strings aren't empty. An invalid answer (or a refusal, or no tool call) is retried once, then reported as `unknown`. API errors are not retried by this code, because the SDK already retries transient ones; a 401/403 stops all further calls for the run.
+- **The prompt lives in `agent/prompts/classify.md`**, so a prompt change is a reviewable diff on its own, which Phase 4's evals depend on.
+- **The classifier never sees the answers.** The demo categories are written only in `tests/demo/README.md`. The classifier reads test source, so that README is never sent, and a unit test checks that no line of it appears in any request. The prompt describes the categories in general terms and doesn't mention the demo tests or which Sauce Demo users have defects.
+- **Cap:** at most 10 failures go to Claude per run; the rest are listed as unclassified with the reason. A run where everything broke is almost always one cause (the site is down), and the rules catch most of those anyway.
+- **No key, no problem.** Without `ANTHROPIC_API_KEY` the rules still run and the report says, at the top of its footer, that it is rules only and how many failures were left unclassified.
+
+### 3.4 Flaky report
+
+Reads `history/runs.jsonl` and flags a test when, within the last 20 runs, it was flaky in 2 or more runs, or it passed and failed on the same commit. The output is the test, its flake rate (flaky runs ÷ runs it ran in), when it last flaked, and why it was flagged.
+
+- **Same commit, different result** catches flakiness that retries hide in a different way: a test that failed all three attempts on one run and passed on a re-run of the same commit. A failure on one commit followed by a pass on the next is *not* flagged; that's a fix.
+- **Demo tests are left out**, because they fail on purpose. The rule is data-driven, not a hard-coded project name: a test that has run only in `demo: true` runs, in a window that also has ordinary runs, is a demo test. Real tests that happen to run in a demo run still count, which matters below.
+
+### Finding: the flaky test, found by the tooling, root-caused and fixed
+
+Run against a snapshot of the real `ci-history` branch (3 runs), the flaky report flags exactly one test:
+
+| Test | Flake rate | Why |
+| --- | --- | --- |
+| ui-chromium › ui/navigation.spec.ts › Session and navigation › product detail page matches the product card | 67% (2 of 3 runs) | flaky in 2 of the last 3 runs |
+
+That snapshot is a unit-test fixture, so this is checked on every CI run. One of the two flaky runs was a demo run, which is why demo runs aren't simply thrown away.
+
+**Root cause.** Every failed attempt had the same error: `strict mode violation: getByTestId('inventory-item-name') resolved to 6 elements`. The product detail page reuses the inventory list's test ids (`inventory-item-name`, `-price`, `-desc`, even `inventory-container` and `inventory-item`). Sauce Demo changes the URL before the product list unmounts, so for a few milliseconds after `toHaveURL` passes, the unscoped locator matches all six cards. A strict-mode violation fails at once instead of retrying, which is why it only happens sometimes. It's a test bug, not a product bug: the page is fine once it settles.
+
+**Fix** (its own commit): `ProductPage` locators are scoped to `#inventory_item_container`, the one element only the detail page has (I checked both pages' DOM; the shared `data-test` values rule out a test-id scope). Locally the old code failed 1 of 41 repeats with the same strict-mode error; the fixed code passed 81 of 81.
+
+The old history lines still count: until 20 newer runs push them out of the window, the report will keep showing this test, with a falling flake rate. That's the honest behaviour; the alternative, deleting history, would hide the record of the flake.
+
+### 3.5 Report
+
+A summary line (`4 failures: 1 product, 1 test, 1 env, 1 flaky`), a table (test, category, confidence, one-line evidence), a collapsible details block per failure with where it failed, who decided (which rule, or Claude), the evidence, the suggested fix and the first lines of the error, then the flaky-test section, then a footer with the number of Claude calls, the tokens and an estimated cost. It appends to `$GITHUB_STEP_SUMMARY` in CI and prints locally, so the same command works on a laptop.
+
+### 3.6 CI wiring
+
+```yaml
+triage:
+  needs: [test, history]
+  if: ${{ !cancelled() && needs.test.result == 'failure' && (not a fork PR) }}
+  permissions:
+    contents: read
+```
+
+- **Runs only when tests failed**, so green runs never call Claude.
+- **Needs `history` too**, so the current run is already in the flaky report. It still runs if the history job failed.
+- **Security.** It reads the API secret, so it never runs for pull requests from forks (their code could print it). It has read-only `contents` and its only output is the job summary: it can't push, comment or label.
+- **Exit code 0** once a report is written. The test job already turned the run red; a second red X for the same failures would only add noise. A missing artifact is reported in the summary rather than failing silently.
+
+### Trade-offs rejected
+
+- **Sending everything to Claude.** Simpler code, but it pays for answers a regex gets right every time, and makes those answers non-deterministic.
+- **JSON in a text reply instead of tool use.** Works most of the time; tool use with a strict schema works every time and is easier to validate.
+- **Batching failures into one call.** Fewer requests, but answers contaminate each other and one bad reply loses the whole batch.
+- **Sending the trace or screenshot.** More evidence, but a trace is a zip of megabytes and a screenshot costs far more tokens than the accessibility snapshot, which says the same thing in text.
+- **Failing the triage job when Claude can't be reached.** The report is a helper, not a gate.
+
+### Interview questions
+
+1. **Why not just ask the model to classify every failure?**
+   Cost and predictability. Some failures carry an unambiguous signal: Playwright already knows a test passed on retry, and `net::ERR_CONNECTION_REFUSED` is an outage. Rules answer those for free, the same way every time, and each one has a unit test. Claude only gets the cases that need judgement, like "is this locator wrong or is the element missing?". In the demo run that halves the calls.
+
+2. **How do you know the classifier isn't just guessing?**
+   Today: structured output with a strict schema, zod validation, a confidence the prompt asks to be calibrated, and evidence that must quote the locator or value it relied on, so a reviewer can check it in seconds. Next phase: a labelled eval set with accuracy per category and a CI gate. I also kept the demo answers away from it: the categories are written in one README that is never sent, and a test enforces that.
+
+3. **What did the tooling actually find?**
+   A real flaky test. The flaky report flagged "product detail page matches the product card" as flaky in 2 of 3 runs from the recorded history. The errors showed a strict-mode violation: the detail page reuses the list's test ids and the list is still mounted for a moment after the URL changes. I scoped the page object to the detail container, reproduced the old failure locally (1 in 41) and confirmed the fix (81 of 81).
